@@ -1,0 +1,7 @@
+/home/tushar/pico/hid_kbd/build/_deps/picotool/picotool
+/home/tushar/pico/hid_kbd/build/_deps/picotool/picotoolTargets.cmake
+/home/tushar/pico/hid_kbd/build/_deps/picotool/picotoolTargets-release.cmake
+/home/tushar/pico/hid_kbd/build/_deps/picotool/picotoolConfig.cmake
+/home/tushar/pico/hid_kbd/build/_deps/picotool/picotoolConfigVersion.cmake
+/home/tushar/pico/hid_kbd/build/_deps/picotool/enc_bootloader.elf
+/home/tushar/pico/hid_kbd/build/_deps/picotool/enc_bootloader_mbedtls.elf
