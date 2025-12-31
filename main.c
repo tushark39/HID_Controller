@@ -9,7 +9,7 @@
 
 static const char message[] = "root@4585\r";
 
-/* ---------- ASCII → HID (MINIMAL FIX) ---------- */
+/* ---------- ASCII → HID ---------- */
 
 static uint8_t ascii_to_hid(char c) {
     if (c >= 'a' && c <= 'z') return HID_KEY_A + (c - 'a');
@@ -21,7 +21,6 @@ static uint8_t ascii_to_hid(char c) {
     if (c == ' ') return HID_KEY_SPACE;
     if (c == '\r' || c == '\n') return HID_KEY_ENTER;
 
-    /* ONLY ADD WHAT IS REQUIRED */
     if (c == '@') return HID_KEY_2;
     if (c == '#') return HID_KEY_3;
     if (c == '_') return HID_KEY_MINUS;
@@ -31,16 +30,11 @@ static uint8_t ascii_to_hid(char c) {
 
 static bool needs_shift(char c) {
     if (c >= 'A' && c <= 'Z') return true;
-
-    /* ONLY ADD WHAT IS REQUIRED */
-    if (c == '@') return true;
-    else if (c == '#') return true;
-    else if (c == '_') return true;
-
+    if (c == '@' || c == '#' || c == '_') return true;
     return false;
 }
 
-/* ---------- TinyUSB callbacks (UNCHANGED) ---------- */
+/* ---------- TinyUSB callbacks ---------- */
 
 uint16_t tud_hid_get_report_cb(
     uint8_t instance,
@@ -61,7 +55,7 @@ void tud_hid_set_report_cb(
 ) {
 }
 
-/* ---------- HID helpers (MINIMAL TIMING FIX) ---------- */
+/* ---------- HID helpers ---------- */
 
 void send_key(uint8_t modifier, uint8_t keycode) {
     uint8_t keycodes[6] = {0};
@@ -72,13 +66,13 @@ void send_key(uint8_t modifier, uint8_t keycode) {
     tud_task();
     sleep_ms(10);
 
-    // Key release — FIRST empty report
+    // Key release (first)
     memset(keycodes, 0, sizeof(keycodes));
     tud_hid_keyboard_report(0, 0, keycodes);
     tud_task();
     sleep_ms(10);
 
-    // Key release — SECOND empty report (CRITICAL)
+    // Key release (second — critical)
     tud_hid_keyboard_report(0, 0, keycodes);
     tud_task();
     sleep_ms(10);
@@ -92,7 +86,15 @@ void send_char(char c) {
     send_key(modifier, keycode);
 }
 
-/* ---------- Message typing (LOGIC UNCHANGED) ---------- */
+/* ---------- REAL keyboard idle ---------- */
+
+void keyboard_idle(void) {
+    uint8_t empty[6] = {0};
+    tud_hid_keyboard_report(0, 0, empty);
+    tud_task();
+}
+
+/* ---------- Message typing ---------- */
 
 void type_message(void) {
     gpio_put(LED_PIN, 1);
@@ -105,17 +107,13 @@ void type_message(void) {
         send_char(message[i]);
     }
 
-    // ENTER
-    send_key(0, HID_KEY_ENTER);
-    sleep_ms(50);
-
-    // ESC (KEPT, NOT REMOVED)
-    send_key(0, HID_KEY_ESCAPE);
+    // FINAL idle state (real keyboard behavior)
+    keyboard_idle();
 
     gpio_put(LED_PIN, 0);
 }
 
-/* ---------- main (UNCHANGED LOGIC) ---------- */
+/* ---------- main ---------- */
 
 int main() {
     gpio_init(LED_PIN);
